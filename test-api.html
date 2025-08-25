@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSA Tracker API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>DSA Tracker API Test</h1>
+    
+    <button onclick="testConnection()">Test Connection</button>
+    <button onclick="testQuestions()">Test Questions</button>
+    <button onclick="testFoundationQuestions()">Test Foundation Questions</button>
+    <button onclick="testTopics()">Test Topics</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        function log(message, isError = false) {
+            const div = document.createElement('div');
+            div.className = `result ${isError ? 'error' : 'success'}`;
+            div.innerHTML = message;
+            document.getElementById('results').appendChild(div);
+        }
+        
+        async function testConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/api/questions/test/connection`);
+                const data = await response.json();
+                log(`✅ Connection successful! Questions count: ${data.questionsCount}`);
+            } catch (error) {
+                log(`❌ Connection failed: ${error.message}`, true);
+            }
+        }
+        
+        async function testQuestions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/questions`);
+                const data = await response.json();
+                log(`✅ Questions API working! Total questions: ${data.length}`);
+                if (data.length > 0) {
+                    log(`Sample question: ${data[0].title} (Topic: ${data[0].topic})`);
+                }
+            } catch (error) {
+                log(`❌ Questions API failed: ${error.message}`, true);
+            }
+        }
+        
+        async function testFoundationQuestions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/questions?category=Foundation`);
+                const data = await response.json();
+                log(`✅ Foundation questions API working! Count: ${data.length}`);
+                if (data.length > 0) {
+                    log(`Sample Foundation question: ${data[0].title} (Topic: ${data[0].topic}, Section: ${data[0].section})`);
+                }
+            } catch (error) {
+                log(`❌ Foundation questions API failed: ${error.message}`, true);
+            }
+        }
+        
+        async function testTopics() {
+            try {
+                const response = await fetch(`${API_BASE}/api/topics`);
+                const data = await response.json();
+                log(`✅ Topics API working! Count: ${data.length}`);
+                if (data.length > 0) {
+                    log(`Sample topic: ${data[0].name} (Section: ${data[0].sectionName})`);
+                }
+            } catch (error) {
+                log(`❌ Topics API failed: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>
